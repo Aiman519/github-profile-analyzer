@@ -8,118 +8,119 @@ console = Console()
 BASE_URL = "https://api.github.com/users"
 
 
-# def fetch_user(username):
-#     url = f"{BASE_URL}/{username}"
+def fetch_user(username):
+    url = f"{BASE_URL}/{username}"
 
-#     try:
-#         response = requests.get(url, timeout=5)
+    try:
+        response = requests.get(url, timeout=5)
 
-#         if response.status_code == 404:
-#             console.print("[red]User not found.[/red]")
-#             return None
+        if response.status_code == 404:
+            console.print("[red]User not found.[/red]")
+            return None
 
-#         response.raise_for_status()
-#         return response.json()
+        response.raise_for_status()
+        return response.json()
 
-#     except requests.exceptions.Timeout:
-#         console.print("[red]Request timed out.[/red]")
+    except requests.exceptions.Timeout:
+        
+        console.log("[red] Requestes time out, Please try it out again later[red] ")
 
-#     except requests.exceptions.RequestException:
-#         console.print("[red]GitHub API error occurred.[/red]")
+    except requests.exceptions.RequestException:
+        console.print("[red]GitHub API error occurred.[/red]")
 
-#     return None
-
-
-# def fetch_repositories(username):
-#     url = f"{BASE_URL}/{username}/repos"
-
-#     try:
-#         response = requests.get(url, timeout=5)
-#         response.raise_for_status()
-#         return response.json()
-
-#     except requests.exceptions.RequestException:
-#         return []
+    return None
 
 
-# def analyze_repositories(repos):
-#     total_stars = 0
-#     languages = []
+def fetch_repositories(username):
+    url = f"{BASE_URL}/{username}/repos"
 
-#     for repo in repos:
-#         total_stars += repo.get("stargazers_count", 0)
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
 
-#         language = repo.get("language")
-#         if language:
-#             languages.append(language)
-
-#     most_used_language = "N/A"
-
-#     if languages:
-#         language_count = Counter(languages)
-#         most_used_language = language_count.most_common(1)[0][0]
-
-#     return total_stars, most_used_language
+    except requests.exceptions.RequestException:
+        return []
 
 
-# def display_profile(user_data, repos):
-#     table = Table(title="GitHub Profile Analysis")
+def analyze_repositories(repos):
+    total_stars = 0
+    languages = []
 
-#     table.add_column("Field", style="cyan")
-#     table.add_column("Value", style="green")
+    for repo in repos:
+        total_stars += repo.get("stargazers_count", 0)
 
-#     total_stars, most_used_language = analyze_repositories(repos)
+        language = repo.get("language")
+        if language:
+            languages.append(language)
 
-#     table.add_row("Name", str(user_data.get("name")))
-#     table.add_row("Username", user_data.get("login"))
-#     table.add_row("Followers", str(user_data.get("followers")))
-#     table.add_row("Following", str(user_data.get("following")))
-#     table.add_row("Public Repos", str(user_data.get("public_repos")))
-#     table.add_row("Most Used Language", most_used_language)
-#     table.add_row("Total Stars", str(total_stars))
-#     table.add_row("Profile URL", user_data.get("html_url"))
+    most_used_language = "N/A"
 
-#     console.print(table)
+    if languages:
+        language_count = Counter(languages)
+        most_used_language = language_count.most_common(1)[0][0]
 
-#     if repos:
-#         repo_table = Table(title="Top Repositories")
-
-#         repo_table.add_column("Repository")
-#         repo_table.add_column("Stars")
-
-#         sorted_repos = sorted(
-#             repos,
-#             key=lambda repo: repo.get("stargazers_count", 0),
-#             reverse=True
-#         )
-
-#         for repo in sorted_repos[:5]:
-#             repo_table.add_row(
-#                 repo.get("name"),
-#                 str(repo.get("stargazers_count"))
-#             )
-
-#         console.print(repo_table)
+    return total_stars, most_used_language
 
 
-# def main():
-#     console.print("[bold blue]GitHub Profile Analyzer[/bold blue]")
+def display_profile(user_data, repos):
+    table = Table(title="GitHub Profile Analysis")
 
-#     username = input("Enter GitHub username: ").strip()
+    table.add_column("Field", style="cyan")
+    table.add_column("Value", style="green")
 
-#     if not username:
-#         console.print("[red]Username cannot be empty.[/red]")
-#         return
+    total_stars, most_used_language = analyze_repositories(repos)
 
-#     user_data = fetch_user(username)
+    table.add_row("Name", str(user_data.get("name")))
+    table.add_row("Username", user_data.get("login"))
+    table.add_row("Followers", str(user_data.get("followers")))
+    table.add_row("Following", str(user_data.get("following")))
+    table.add_row("Public Repos", str(user_data.get("public_repos")))
+    table.add_row("Most Used Language", most_used_language)
+    table.add_row("Total Stars", str(total_stars))
+    table.add_row("Profile URL", user_data.get("html_url"))
 
-#     if not user_data:
-#         return
+    console.print(table)
 
-#     repos = fetch_repositories(username)
+    if repos:
+        repo_table = Table(title="Top Repositories")
 
-#     display_profile(user_data, repos)
+        repo_table.add_column("Repository")
+        repo_table.add_column("Stars")
+
+        sorted_repos = sorted(
+            repos,
+            key=lambda repo: repo.get("stargazers_count", 0),
+            reverse=True
+        )
+
+        for repo in sorted_repos[:5]:
+            repo_table.add_row(
+                repo.get("name"),
+                str(repo.get("stargazers_count"))
+            )
+
+        console.print(repo_table)
 
 
-# if __name__ == "__main__":
-#     main()
+def main():
+    console.print("[bold blue]GitHub Profile Analyzer[/bold blue]")
+
+    username = input("Enter GitHub username: ").strip()
+
+    if not username:
+        console.print("[red]Username cannot be empty.[/red]")
+        return
+
+    user_data = fetch_user(username)
+
+    if not user_data:
+        return
+
+    repos = fetch_repositories(username)
+
+    display_profile(user_data, repos)
+
+
+if __name__ == "__main__":
+    main()
