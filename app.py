@@ -103,24 +103,24 @@ def display_profile(user_data, repos):
         console.print(repo_table)
 
 
-def main():
-    console.print("[bold blue]GitHub Profile Analyzer[/bold blue]")
+# def main():
+#     console.print("[bold blue]GitHub Profile Analyzer[/bold blue]")
 
-    username = input("Enter GitHub username: ").strip()
+#     username = input("Enter GitHub username: ").strip()
 
-    if not username:
-        console.print("[red]Username cannot be empty.[/red]")
-        return
+#     if not username:
+#         console.print("[red]Username cannot be empty.[/red]")
+#         return
 
-    user_data = fetch_user(username)
+#     user_data = fetch_user(username)
 
-    if not user_data:
-        return
+#     if not user_data:
+#         return
 
-    repos = fetch_repositories(username)
+#     repos = fetch_repositories(username)
 
-    display_profile(user_data, repos)
+#     display_profile(user_data, repos)
 
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()
